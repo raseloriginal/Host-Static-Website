@@ -70,6 +70,11 @@ define('ALLOWED_EXTENSIONS', [
     'htaccess',    // Apache overrides (safe static ones)
 ]);
 
+// ── MCP (Claude connector) API key ──────────────────────────
+// Put a long random secret in config/mcp_key.txt (git-ignored) or the
+// HOSTSW_MCP_KEY environment variable. Empty = MCP endpoint disabled.
+define('MCP_API_KEY', (string)(getenv('HOSTSW_MCP_KEY') ?: (is_file(__DIR__ . '/mcp_key.txt') ? trim(file_get_contents(__DIR__ . '/mcp_key.txt')) : '')));
+
 // ── Session ──────────────────────────────────────────────────
 define('SESSION_NAME', 'HOSTSW_SESSION');
 

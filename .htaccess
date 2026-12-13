@@ -7,6 +7,10 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Pass the Authorization header to PHP (needed for MCP Bearer auth)
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
   # Block config directory
   RewriteRule ^config/ - [F,L]
 
