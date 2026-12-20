@@ -6,6 +6,11 @@ websites/*
 temp/*
 !temp/.htaccess
 
+# ── Video editor data & secrets ───────────────────────────────
+projects/
+jobs/
+.env
+
 # ── OS / Editor junk ─────────────────────────────────────────
 .DS_Store
 Thumbs.db

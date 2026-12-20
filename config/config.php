@@ -3,12 +3,26 @@
 //  HostSW – Configuration
 // ============================================================
 
+// ── .env (secrets live here, never in code) ─────────────────
+// KEY=value lines in <root>/.env. Set the password with:  php bin/set_password.php
+(function () {
+    $f = dirname(__DIR__) . '/.env';
+    if (!is_file($f)) return;
+    foreach (file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        if ($line === '' || $line[0] === '#' || !str_contains($line, '=')) continue;
+        [$k, $v] = array_map('trim', explode('=', $line, 2));
+        if (strlen($v) >= 2 && ($v[0] === '"' || $v[0] === "'") && $v[-1] === $v[0]) $v = substr($v, 1, -1);
+        $_ENV[$k] = $v;
+    }
+})();
+function env(string $k, string $default = ''): string {
+    return (string)($_ENV[$k] ?? (getenv($k) ?: $default));
+}
+
 // ── Admin Credentials ────────────────────────────────────────
-// Change these before deploying.
-// To generate a new hash: php -r "echo password_hash('yourpassword', PASSWORD_BCRYPT);"
-define('ADMIN_USERNAME', 'admin');
-// Default password: admin123  (pre-computed bcrypt hash — change this!)
-define('ADMIN_PASSWORD_HASH', '$2y$10$HFHVOE0xUisoaLhR7lLynucSTW.H/7AIpIAvccQw3kXJIt.KQk8yO');
+// Empty hash = login disabled until a password is set in .env.
+define('ADMIN_USERNAME', env('ADMIN_USERNAME', 'admin'));
+define('ADMIN_PASSWORD_HASH', env('ADMIN_PASSWORD_HASH'));
 
 // ── Base URL (auto-detected) ────────────────────────────────
 // Dynamically built from the current HTTP request.

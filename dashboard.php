@@ -41,6 +41,11 @@ $admin_user = htmlspecialchars($_SESSION['user'] ?? 'admin');
       <span id="nav-sites-badge" class="nav-badge">0</span>
     </div>
 
+    <a class="nav-item" href="video.php" style="text-decoration:none;color:inherit">
+      <span class="nav-icon">🎬</span>
+      <span>Video Editor</span>
+    </a>
+
     <div class="nav-section-label" style="margin-top:.5rem">Quick Actions</div>
     <div class="nav-item" onclick="openAddModal()">
       <span class="nav-icon">➕</span>
