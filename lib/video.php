@@ -412,6 +412,7 @@ const VP_COMMANDS = [
     'add_blur'      => 'start, end, x, y, w, h, strength?',
     'add_caption'   => 'start, end, text',
     'add_audio'     => 'src, start? (timeline s), in?, out? (source s), volume?',
+    'text_to_speech' => 'text (Bengali/English), start? (timeline s, default 0), voice? (default bn-BD-NabanitaNeural; also bn-BD-PradeepNeural, en-US-AriaNeural, en-US-GuyNeural…), rate? (-50…100 %), volume?, filename? — AI voice-over: speaks the text and adds it as an audio track. Returns duration_seconds and ends_at so you can chain the next line',
     'set_volume'    => 'id (clip or audio item), volume (0–4)',
     'mute'          => 'id? (omit = all clips), muted? (default true)',
     'update'        => 'id, ...fields to change on any item',
@@ -613,7 +614,15 @@ function vp_edit(string $project, array $commands): array {
         foreach ($commands as $n => $c) {
             if (!is_array($c) || !is_string($c['command'] ?? null)) throw new VPError("Command #{$n} must be {\"command\": ..., \"args\": {...}}.");
             try {
-                [$p, $r] = vp_apply($p, $c['command'], is_array($c['args'] ?? null) ? $c['args'] : []);
+                $args = is_array($c['args'] ?? null) ? $c['args'] : [];
+                if ($c['command'] === 'text_to_speech') {   // speak, then place the file as an audio track
+                    $v = vp_tts_file($project, (string)($args['text'] ?? ''), (string)($args['voice'] ?? 'bn-BD-NabanitaNeural'), (int)($args['rate'] ?? 0), (string)($args['filename'] ?? ''));
+                    $start = max(0.0, (float)($args['start'] ?? 0));
+                    [$p, $r] = vp_apply($p, 'add_audio', ['src' => $v['path'], 'start' => $start, 'volume' => (float)($args['volume'] ?? 1)]);
+                    $r += ['file' => $v['path'], 'duration_seconds' => $v['duration'], 'ends_at' => round($start + $v['duration'], 2), 'voice' => $v['voice']];
+                } else {
+                    [$p, $r] = vp_apply($p, $c['command'], $args);
+                }
                 $p = vp_validate($project, $p);   // normalize now so later commands see real in/out values
             } catch (VPError $e) {
                 throw new VPError("Command #{$n} ({$c['command']}): " . $e->getMessage());
@@ -870,6 +879,15 @@ function vp_python(): string {
 }
 /** Speak $text with edge-tts into raw/<name>.mp3; optionally put it on the timeline as an audio track. */
 function vp_tts(string $project, string $text, string $voice = 'bn-BD-NabanitaNeural', int $rate = 0, ?float $start = null, float $volume = 1.0, string $filename = ''): array {
+    $out = vp_tts_file($project, $text, $voice, $rate, $filename);
+    if ($start !== null) {
+        [$p] = vp_edit($project, [['command' => 'add_audio', 'args' => ['src' => $out['path'], 'start' => $start, 'volume' => $volume]]]);
+        $out['added_at'] = $start; $out['project'] = $p;
+    }
+    return $out;
+}
+/** Generate the voice file only (no timeline edit, so it is safe to call while a project is locked). */
+function vp_tts_file(string $project, string $text, string $voice = 'bn-BD-NabanitaNeural', int $rate = 0, string $filename = ''): array {
     $text = trim($text);
     if ($text === '') throw new VPError('Text is empty.');
     if (mb_strlen($text) > 5000) throw new VPError('Text too long (max 5000 characters per call). Split it into parts.');
@@ -890,10 +908,5 @@ function vp_tts(string $project, string $text, string $voice = 'bn-BD-NabanitaNe
         rename($tmp, "$dir/raw/$final");
     } finally { @unlink($txt); @unlink($tmp); }
     $info = vp_media_info("$dir/raw/$final");
-    $out = ['path' => "raw/$final", 'duration' => $info['duration'], 'voice' => $voice];
-    if ($start !== null) {
-        [$p] = vp_edit($project, [['command' => 'add_audio', 'args' => ['src' => "raw/$final", 'start' => $start, 'volume' => $volume]]]);
-        $out['added_at'] = $start; $out['project'] = $p;
-    }
-    return $out;
+    return ['path' => "raw/$final", 'duration' => $info['duration'], 'voice' => $voice];
 }
