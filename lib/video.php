@@ -50,8 +50,8 @@ function vp_font(): string {
 }
 
 /** Run a command (array form, no shell). Returns [exit_code, stdout, stderr]. */
-function vp_run(array $cmd, ?string $cwd = null): array {
-    $p = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $cwd);
+function vp_run(array $cmd, ?string $cwd = null, ?array $env = null): array {
+    $p = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $cwd, $env === null ? null : $env + getenv());
     if (!is_resource($p)) throw new VPError('Could not start ' . $cmd[0]);
     $out = stream_get_contents($pipes[1]);
     $err = stream_get_contents($pipes[2]);

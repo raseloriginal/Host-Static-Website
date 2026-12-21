@@ -230,9 +230,14 @@ function vr_text_png(string $work, string $text, int $fs, string $color, string 
             if ($hidden) $markup .= '</span>';
         }
         $out = "$work/raw-$key-" . substr($fg, 1) . '.png';
+        // Text goes in as a UTF-8 file (not argv) and the locale is forced to UTF-8: with LANG=C/POSIX, pango-view
+        // fails on Bengali with "Invalid byte sequence in conversion input".
+        $in = substr($out, 0, -4) . '.txt';
+        file_put_contents($in, $markup);
         [$code, , $err] = vp_run(['pango-view', '--no-display', '-q', '--dpi=72', '--font=' . VR_TEXT_FONT . " $fs", '--background=transparent',
             "--foreground=$fg", '--align=center', "--width=$maxW", '--wrap=word-char', '--margin=0', '--antialias=gray', '--hinting=none',
-            '--markup', "--text=$markup", '-o', $out]);
+            '--markup', '-o', $out, $in], null, ['LANG' => 'C.UTF-8', 'LC_ALL' => 'C.UTF-8']);
+        @unlink($in);
         if ($code !== 0 || !is_file($out)) throw new VPError('Text render failed (is pango-view installed?): ' . trim($err));
         return $out;
     };
