@@ -18,7 +18,7 @@ Options -Indexes
   RewriteRule ^temp/ - [F,L]
 
   # Video editor: media only via api/media.php (login), internals never public
-  RewriteRule ^(projects|jobs|lib|bin)/ - [F,L]
+  RewriteRule ^(projects|jobs|lib|bin|data)/ - [F,L]
 
   # Block auth_check and deploy_helper (internal PHP includes)
   RewriteRule ^api/auth_check\.php$ - [F,L]

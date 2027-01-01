@@ -9,6 +9,9 @@ temp/*
 # ── Video editor data & secrets ───────────────────────────────
 projects/
 jobs/
+
+# Public gallery settings & cover images (server data)
+data/
 .env
 
 # ── OS / Editor junk ─────────────────────────────────────────

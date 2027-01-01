@@ -9,6 +9,7 @@
 require_once __DIR__ . '/auth_check.php';
 require_once __DIR__ . '/deploy_helper.php';
 require_once dirname(__DIR__) . '/lib/render.php';
+require_once dirname(__DIR__) . '/lib/gallery.php';
 
 const MCP_PROTOCOL  = '2025-06-18';
 const MCP_MAX_FILES = 500;
@@ -309,6 +310,7 @@ function tool_list_sites(array $a): array {
 function tool_delete_site(array $a): array {
     $name = need_site($a);
     if (!rrmdir(website_path($name))) throw new ToolError('Failed to delete website.');
+    gallery_forget($name);
     return ['message' => "Website \"{$name}\" deleted."];
 }
 

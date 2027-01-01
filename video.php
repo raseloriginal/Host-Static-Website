@@ -3,7 +3,7 @@ require_once __DIR__ . '/config/config.php';
 ini_set('session.cookie_httponly', 1);
 session_name(SESSION_NAME);
 if (session_status() === PHP_SESSION_NONE) session_start();
-if (empty($_SESSION['authenticated'])) { header('Location: index.php'); exit; }
+if (empty($_SESSION['authenticated'])) { header('Location: login.php'); exit; }
 $v = 5;
 ?>
 <!DOCTYPE html>

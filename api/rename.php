@@ -26,6 +26,9 @@ if (!rename(website_path($old_name), website_path($new_name))) {
     json_response(['success' => false, 'error' => 'Failed to rename website directory.'], 500);
 }
 
+require_once dirname(__DIR__) . '/lib/gallery.php';
+gallery_rename($old_name, $new_name);
+
 json_response([
     'success'  => true,
     'message'  => "Renamed \"{$old_name}\" to \"{$new_name}\" successfully.",

@@ -19,4 +19,7 @@ if (!rrmdir(website_path($name))) {
     json_response(['success' => false, 'error' => 'Failed to delete website directory.'], 500);
 }
 
+require_once dirname(__DIR__) . '/lib/gallery.php';
+gallery_forget($name);
+
 json_response(['success' => true, 'message' => "Website \"{$name}\" deleted successfully."]);

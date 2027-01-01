@@ -186,7 +186,14 @@ function renderTable() {
       <td style="white-space:nowrap;color:var(--text-secondary)">${escHtml(site.size_fmt)}</td>
       <td><span class="badge badge-${site.status}">${site.status === 'live' ? 'Live' : 'Broken'}</span></td>
       <td>
+        <label class="pub-switch" title="Show on public gallery">
+          <input type="checkbox" ${site.public ? 'checked' : ''} onchange="setPublic('${escHtml(site.name)}', this.checked)">
+          <span></span>
+        </label>
+      </td>
+      <td>
         <div class="actions-cell">
+          <button class="btn btn-icon btn-ghost" title="${site.cover ? 'Change cover image' : 'Upload cover image'}" onclick="pickCover('${escHtml(site.name)}')">🖼️</button>
           <button class="btn btn-icon btn-ghost" title="Open website" onclick="openSite('${escHtml(site.url)}')">🌐</button>
           <button class="btn btn-icon btn-ghost" title="Edit Code" onclick="window.location.href='editor.php?site=${encodeURIComponent(site.name)}'">💻</button>
           <button class="btn btn-icon btn-ghost" title="Copy URL" onclick="copyToClipboard('${escHtml(site.url)}')">📋</button>
@@ -198,6 +205,47 @@ function renderTable() {
       </td>
     </tr>
   `).join('');
+}
+
+// ── Public gallery ───────────────────────────────────────────
+async function galleryPost(fields) {
+  const fd = new FormData();
+  Object.entries(fields).forEach(([k, v]) => fd.append(k, v));
+  try {
+    const data = await apiPost('api/gallery.php', fd);
+    if (!data.success) throw new Error(data.error);
+    return data;
+  } catch (e) {
+    Toast.error('Gallery update failed', escHtml(e.message));
+    return null;
+  }
+}
+
+async function setPublic(name, on) {
+  const ok = await galleryPost({ action: 'visibility', name, public: on ? '1' : '0' });
+  if (ok) Toast.success(on ? 'Now public' : 'Hidden', name);
+  loadWebsites();
+}
+
+async function setAllPublic(on) {
+  if (on && !confirm('Show ALL websites on the public page? Anyone can see them.')) return;
+  if (await galleryPost({ action: 'all', public: on ? '1' : '0' })) {
+    Toast.success(on ? 'All websites are public' : 'All websites hidden');
+    loadWebsites();
+  }
+}
+
+function pickCover(name) {
+  const input = document.getElementById('cover-input');
+  input.value = '';
+  input.onchange = async () => {
+    if (!input.files[0]) return;
+    if (await galleryPost({ action: 'cover', name, cover: input.files[0] })) {
+      Toast.success('Cover updated', name);
+      loadWebsites();
+    }
+  };
+  input.click();
 }
 
 // ── Sort column headers ──────────────────────────────────────

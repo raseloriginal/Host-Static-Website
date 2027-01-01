@@ -1070,3 +1070,12 @@ tbody td {
   text-align: center;
   color: var(--text-muted);
 }
+
+/* ── Public on/off switch ─────────────────────────────────── */
+.pub-switch { position: relative; display: inline-block; width: 40px; height: 22px; cursor: pointer; }
+.pub-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.pub-switch span { position: absolute; inset: 0; border-radius: 22px; background: var(--text-muted); transition: background .2s; }
+.pub-switch span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.pub-switch input:checked + span { background: var(--success); }
+.pub-switch input:checked + span::after { transform: translateX(18px); }
+.pub-switch input:focus-visible + span { outline: 2px solid var(--accent-primary); outline-offset: 2px; }

@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . '/auth_check.php';
 require_auth();
+require_once dirname(__DIR__) . '/lib/gallery.php';
+
+$gallery = gallery_load();
 
 $websites    = [];
 $total_bytes = 0;
@@ -46,6 +49,8 @@ if (is_dir(WEBSITES_DIR)) {
             'deployed_at' => $deploy_time,
             'deployed_at_fmt' => date('Y-m-d H:i', $deploy_time),
             'status'      => $has_index ? 'live' : 'broken',
+            'public'      => !empty($gallery[$name]['public']),
+            'cover'       => gallery_cover_url($name),
         ];
     }
 }

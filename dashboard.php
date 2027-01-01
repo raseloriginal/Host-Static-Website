@@ -6,7 +6,7 @@ session_name(SESSION_NAME);
 if (session_status() === PHP_SESSION_NONE) session_start();
 
 if (empty($_SESSION['authenticated'])) {
-    header('Location: index.php');
+    header('Location: login.php');
     exit;
 }
 
@@ -40,6 +40,11 @@ $admin_user = htmlspecialchars($_SESSION['user'] ?? 'admin');
       <span>My Websites</span>
       <span id="nav-sites-badge" class="nav-badge">0</span>
     </div>
+
+    <a class="nav-item" href="index.php" target="_blank" style="text-decoration:none;color:inherit">
+      <span class="nav-icon">🖼️</span>
+      <span>Public Gallery</span>
+    </a>
 
     <a class="nav-item" href="video.php" style="text-decoration:none;color:inherit">
       <span class="nav-icon">🎬</span>
@@ -151,6 +156,8 @@ $admin_user = htmlspecialchars($_SESSION['user'] ?? 'admin');
             <option value="live">Live</option>
             <option value="broken">Broken</option>
           </select>
+          <button class="btn btn-ghost btn-sm" onclick="setAllPublic(true)">Show all</button>
+          <button class="btn btn-ghost btn-sm" onclick="setAllPublic(false)">Hide all</button>
           <button class="btn btn-primary btn-sm" onclick="openAddModal()" id="add-website-table-btn">
             ➕ Add Website
           </button>
@@ -166,12 +173,13 @@ $admin_user = htmlspecialchars($_SESSION['user'] ?? 'admin');
               <th data-sort="deployed_at" class="sorted">Upload Date <span class="sort-icon">↓</span></th>
               <th data-sort="size">Size <span class="sort-icon">⇅</span></th>
               <th data-sort="status">Status <span class="sort-icon">⇅</span></th>
+              <th data-sort="public">Public <span class="sort-icon">⇅</span></th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody id="sites-tbody">
             <tr class="loading-row">
-              <td colspan="6">
+              <td colspan="7">
                 <div style="display:flex;align-items:center;justify-content:center;gap:.75rem;padding:1rem">
                   <div class="spinner" style="border-top-color:var(--accent-primary);border-color:var(--border);"></div>
                   Loading…
@@ -186,6 +194,7 @@ $admin_user = htmlspecialchars($_SESSION['user'] ?? 'admin');
 </div>
 
 <!-- Toast container -->
+<input type="file" id="cover-input" accept="image/png,image/jpeg,image/webp" hidden>
 <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
 <!-- ══════════════════════════════════════════════════════════

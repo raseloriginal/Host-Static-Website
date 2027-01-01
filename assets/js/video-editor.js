@@ -58,7 +58,7 @@
     load(1);
     try {
       const r = await fetch(url, opt);
-      if (r.status === 401) { location.href = 'index.php'; throw new Error('Session expired — please log in again.'); }
+      if (r.status === 401) { location.href = 'login.php'; throw new Error('Session expired — please log in again.'); }
       const j = await r.json().catch(() => ({ success: false, error: `Server error (${r.status})` }));
       if (!j.success) throw new Error(j.error || 'Request failed');
       return j;
