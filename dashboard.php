@@ -19,7 +19,7 @@ $admin_user = htmlspecialchars($_SESSION['user'] ?? 'admin');
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard – HostSW</title>
   <meta name="description" content="Manage all your hosted static websites from one dashboard.">
-  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/app.css?v=<?= filemtime(__DIR__ . '/assets/css/app.css') ?>">
 </head>
 <body>
 
@@ -169,11 +169,11 @@ $admin_user = htmlspecialchars($_SESSION['user'] ?? 'admin');
           <thead>
             <tr>
               <th data-sort="name">Website <span class="sort-icon">⇅</span></th>
+              <th data-sort="public">Public <span class="sort-icon">⇅</span></th>
               <th>URL</th>
               <th data-sort="deployed_at" class="sorted">Upload Date <span class="sort-icon">↓</span></th>
               <th data-sort="size">Size <span class="sort-icon">⇅</span></th>
               <th data-sort="status">Status <span class="sort-icon">⇅</span></th>
-              <th data-sort="public">Public <span class="sort-icon">⇅</span></th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -434,6 +434,6 @@ $admin_user = htmlspecialchars($_SESSION['user'] ?? 'admin');
   </div>
 </div>
 
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=<?= filemtime(__DIR__ . '/assets/js/app.js') ?>"></script>
 </body>
 </html>

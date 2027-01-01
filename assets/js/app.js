@@ -178,6 +178,12 @@ function renderTable() {
         </div>
       </td>
       <td>
+        <label class="pub-switch" title="Show on public gallery">
+          <input type="checkbox" ${site.public ? 'checked' : ''} onchange="setPublic('${escHtml(site.name)}', this.checked)">
+          <span></span>
+        </label>
+      </td>
+      <td>
         <div class="url-cell">
           <span class="url-text" title="${escHtml(site.url)}">${escHtml(site.url)}</span>
         </div>
@@ -185,12 +191,6 @@ function renderTable() {
       <td style="white-space:nowrap;color:var(--text-secondary)">${escHtml(site.deployed_at_fmt)}</td>
       <td style="white-space:nowrap;color:var(--text-secondary)">${escHtml(site.size_fmt)}</td>
       <td><span class="badge badge-${site.status}">${site.status === 'live' ? 'Live' : 'Broken'}</span></td>
-      <td>
-        <label class="pub-switch" title="Show on public gallery">
-          <input type="checkbox" ${site.public ? 'checked' : ''} onchange="setPublic('${escHtml(site.name)}', this.checked)">
-          <span></span>
-        </label>
-      </td>
       <td>
         <div class="actions-cell">
           <button class="btn btn-icon btn-ghost" title="${site.cover ? 'Change cover image' : 'Upload cover image'}" onclick="pickCover('${escHtml(site.name)}')">🖼️</button>
